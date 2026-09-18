@@ -6,6 +6,7 @@ export interface Session {
   id: string;
   platform: Platform;
   device?: string;
+  session?: string; // Session name used by agent-device
   status: SessionStatus;
   createdAt: Date;
 }
@@ -13,6 +14,7 @@ export interface Session {
 export interface CreateSessionRequest {
   platform: Platform;
   device?: string;
+  session?: string; // Session name - allows multiple concurrent sessions
 }
 
 // Command types

@@ -41,15 +41,16 @@ npm install
 
 ## Configuration
 
-Create a `.env` file (see `.env.example`):
-
 ```bash
-PORT=3001
-HOST=0.0.0.0
-API_TOKEN=your-secret-token  # optional
+cp .env.example .env
 ```
 
-If `API_TOKEN` is set, all `/sessions/*` endpoints require `Authorization: Bearer <token>`.
+See `.env.example` for all available options. Key settings:
+
+| Variable | Description |
+|----------|-------------|
+| `API_TOKEN` | Auth token for protected endpoints (optional) |
+| `ANDROID_ADB_HOST` | Default Android device/emulator address |
 
 ## Usage
 
@@ -63,6 +64,40 @@ npm start
 ```
 
 API docs: http://localhost:3001/docs
+
+## Docker
+
+### Full Stack (Linux only)
+
+Run both MAAS and Android emulator in Docker. Requires KVM for hardware acceleration.
+
+```bash
+cp .env.example .env
+docker-compose up -d
+
+# View emulator: http://localhost:6080
+# API: http://localhost:3001/docs
+```
+
+### MAAS Only (macOS)
+
+On macOS, run the emulator natively and only MAAS in Docker:
+
+```bash
+# 1. Start Android emulator via Android Studio
+
+# 2. Enable ADB over TCP
+adb tcpip 5555
+
+# 3. Set .env
+echo "ANDROID_ADB_HOST=host.docker.internal:5555" >> .env
+
+# 4. Build and run MAAS container (mount ADB keys for auth)
+docker build -t maas .
+docker run --name maas -p 3001:3001 \
+  -v ~/.android:/root/.android:ro \
+  --env-file .env maas
+```
 
 ## API Endpoints
 
@@ -136,66 +171,62 @@ curl http://localhost:3001/commands
 ### Create Session
 
 ```bash
+# Android
 curl -X POST http://localhost:3001/sessions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_TOKEN" \
+  -d '{"platform": "android"}'
+
+# iOS
+curl -X POST http://localhost:3001/sessions \
+  -H "Content-Type: application/json" \
   -d '{"platform": "ios"}'
 ```
 
-Response (201):
-```json
-{
-  "id": "abc-123",
-  "platform": "ios",
-  "status": "ready",
-  "createdAt": "2024-01-01T00:00:00.000Z"
-}
-```
-
-### Execute Command
+### Execute Commands
 
 ```bash
-curl -X POST http://localhost:3001/sessions/abc-123/command \
+# Screenshot
+curl -X POST http://localhost:3001/sessions/<ID>/command \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_TOKEN" \
-  -d '{"action": "tap", "params": {"target": {"text": "Login"}}}'
+  -d '{"action": "screenshot"}'
+
+# UI Snapshot
+curl -X POST http://localhost:3001/sessions/<ID>/command \
+  -H "Content-Type: application/json" \
+  -d '{"action": "snapshot"}'
+
+# Tap element by text
+curl -X POST http://localhost:3001/sessions/<ID>/command \
+  -H "Content-Type: application/json" \
+  -d '{"action": "tap", "params": {"target": {"text": "Settings"}}}'
+
+# Type text
+curl -X POST http://localhost:3001/sessions/<ID>/command \
+  -H "Content-Type: application/json" \
+  -d '{"action": "type", "params": {"text": "hello"}}'
 ```
 
-Response (200):
-```json
-{
-  "index": 0,
-  "action": "tap",
-  "status": "success",
-  "result": { ... },
-  "duration": 120
-}
-```
-
-### Execute Program
+### Execute Program (batch)
 
 ```bash
-curl -X POST http://localhost:3001/sessions/abc-123/program \
+curl -X POST http://localhost:3001/sessions/<ID>/program \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $API_TOKEN" \
   -d '{
     "commands": [
-      {"action": "tap", "params": {"target": {"text": "Email"}}},
-      {"action": "fill", "params": {"target": {"text": "Email"}, "text": "user@test.com"}},
-      {"action": "tap", "params": {"target": {"text": "Login"}}},
-      {"action": "snapshot"}
+      {"action": "tap", "params": {"target": {"text": "Search"}}},
+      {"action": "type", "params": {"text": "hello"}},
+      {"action": "screenshot"}
     ]
   }'
 ```
 
-Response (200):
-```json
-{
-  "success": true,
-  "results": [...],
-  "totalDuration": 450
-}
+### Close Session
+
+```bash
+curl -X DELETE http://localhost:3001/sessions/<ID>
 ```
+
+> Add `-H "Authorization: Bearer $API_TOKEN"` if `API_TOKEN` is set in `.env`
 
 ## Available Commands
 

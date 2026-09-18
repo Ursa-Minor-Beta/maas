@@ -46,7 +46,7 @@ async function start() {
   app.addHook('onRequest', async (request, reply) => {
     // Skip auth for public routes
     const publicPaths = ['/', '/health', '/docs', '/docs/', '/commands'];
-    const isPublic = publicPaths.some( p => request.url === p );
+    const isPublic = publicPaths.some( (p) => request.url.startsWith(p) );
 
     if (isPublic) return;
 

@@ -16,6 +16,7 @@ const sessionSchema = {
     id: { type: 'string' },
     platform: { type: 'string', enum: ['ios', 'android'] },
     device: { type: 'string' },
+    session: { type: 'string', description: 'Session name used by agent-device' },
     status: { type: 'string', enum: ['ready', 'busy', 'disconnected'] },
     createdAt: { type: 'string', format: 'date-time' },
   },
@@ -72,6 +73,7 @@ export async function sessionRoutes(app: FastifyInstance) {
         properties: {
           platform: { type: 'string', enum: ['ios', 'android'] },
           device: { type: 'string', description: 'Device ID or emulator name' },
+          session: { type: 'string', description: 'Session name - allows multiple concurrent sessions. Auto-generated if not provided.' },
         },
       },
       response: {

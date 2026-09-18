@@ -1,0 +1,37 @@
+services:
+  # Android Emulator
+  android-emulator:
+    image: budtmo/docker-android:emulator_14.0
+    privileged: true
+    environment:
+      - EMULATOR_DEVICE=${EMULATOR_DEVICE:-Samsung Galaxy S10}
+      - WEB_VNC=${EMULATOR_WEB_VNC:-true}
+      - DATAPARTITION=${EMULATOR_DATAPARTITION:-4096m}
+    ports:
+      - "6080:6080"   # noVNC web interface
+      - "5554:5554"   # ADB
+      - "5555:5555"   # ADB
+    devices:
+      - /dev/kvm     # Required for hardware acceleration (Linux only)
+    healthcheck:
+      test: ["CMD", "adb", "shell", "getprop", "sys.boot_completed"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  # MAAS Server
+  maas:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=${PORT:-3001}
+      - HOST=${HOST:-0.0.0.0}
+      - API_TOKEN=${API_TOKEN:-}
+      - ANDROID_ADB_HOST=${ANDROID_ADB_HOST:-android-emulator:5555}
+    depends_on:
+      android-emulator:
+        condition: service_healthy
+    command: >
+      sh -c "adb connect android-emulator:5555 && npm start"

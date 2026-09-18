@@ -15,22 +15,35 @@ interface SessionEntry {
 const sessions = new Map<string, SessionEntry>();
 
 export async function createSession(request: CreateSessionRequest): Promise<Session> {
+  const device = request.device ?? config.androidAdbHost;
+
+  // Use provided session name or generate one from UUID
+  const sessionName = request.session ?? `maas-${randomUUID().slice(0, 8)}`;
+
   const client = createAgentDeviceClient({
     lockPlatform: request.platform,
+    session: sessionName,
   });
 
-  // Open app/device connection
-  // Use request device, fallback to env var for Docker/remote ADB
-  const device = request.device ?? config.androidAdbHost;
-  await client.apps.open({
-    platform: request.platform,
-    device,
-  });
+  try {
+    // If device looks like an ADB address (contains : or is IP-like), don't pass it
+    // Let agent-device auto-detect - ADB connect already happened in entrypoint
+    const deviceParam = device && !device.includes(':') ? device : undefined;
+
+    await client.apps.open({
+      platform: request.platform,
+      device: deviceParam,
+    });
+  } catch (error) {
+    console.error('[session] Failed to open connection:', error);
+    throw error;
+  }
 
   const session: Session = {
     id: randomUUID(),
     platform: request.platform,
-    device: request.device,
+    device,
+    session: sessionName,
     status: 'ready',
     createdAt: new Date(),
   };
