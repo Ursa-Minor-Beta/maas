@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import type { Session, CreateSessionRequest } from '../types/index.js';
 import { createAgentDeviceClient } from 'agent-device';
+import { config } from '../config.js';
 
 // Get the return type of createAgentDeviceClient
 type AgentDeviceClient = ReturnType<typeof createAgentDeviceClient>;
@@ -19,9 +20,11 @@ export async function createSession(request: CreateSessionRequest): Promise<Sess
   });
 
   // Open app/device connection
+  // Use request device, fallback to env var for Docker/remote ADB
+  const device = request.device ?? config.androidAdbHost;
   await client.apps.open({
     platform: request.platform,
-    device: request.device,
+    device,
   });
 
   const session: Session = {

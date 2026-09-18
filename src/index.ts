@@ -5,10 +5,7 @@ import swaggerUi from '@fastify/swagger-ui';
 import { sessionRoutes } from './routes/sessions.js';
 import { commandRoutes } from './routes/commands.js';
 import { closeAllSessions } from './services/session.service.js';
-
-const PORT = parseInt(process.env.PORT || '3001', 10);
-const HOST = process.env.HOST || '0.0.0.0';
-const API_TOKEN = process.env.API_TOKEN;
+import { config } from './config.js';
 
 const app = Fastify({
   logger: true,
@@ -25,7 +22,7 @@ async function start() {
       },
       servers: [
         {
-          url: `http://${HOST}:${PORT}`,
+          url: `http://${config.host}:${config.port}`,
           description: 'Development server',
         },
       ],
@@ -54,7 +51,7 @@ async function start() {
     if (isPublic) return;
 
     // Skip auth if no token configured
-    if (!API_TOKEN) return;
+    if (!config.apiToken) return;
 
     const authHeader = request.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -63,7 +60,7 @@ async function start() {
     }
 
     const token = authHeader.slice(7);
-    if (token !== API_TOKEN) {
+    if (token !== config.apiToken) {
       reply.code(401).send('Unauthorized');
       return;
     }
@@ -129,9 +126,9 @@ async function start() {
   await app.register(commandRoutes);
 
   // Start server
-  await app.listen({ port: PORT, host: HOST });
+  await app.listen({ port: config.port, host: config.host });
 
-  console.log(`MAAS running at http://${HOST}:${PORT}`);
+  console.log(`MAAS running at http://${config.host}:${config.port}`);
 
   // Graceful shutdown
   const shutdown = async (signal: string) => {
