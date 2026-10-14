@@ -75,6 +75,9 @@ Run both MAAS and Android emulator in Docker. Requires KVM for hardware accelera
 cp .env.example .env
 docker-compose up -d
 
+# Rebuild after code changes
+docker-compose up -d --build 
+
 # View emulator: http://localhost:6080
 # API: http://localhost:3001/docs
 ```
@@ -92,11 +95,17 @@ adb tcpip 5555
 # 3. Set .env
 echo "ANDROID_ADB_HOST=host.docker.internal:5555" >> .env
 
-# 4. Build and run MAAS container (mount ADB keys for auth)
+# 4. Build
 docker build -t maas .
+
+# 5. Run MAAS container (mount ADB keys for auth)
 docker run --name maas -p 3001:3001 \
   -v ~/.android:/root/.android:ro \
   --env-file .env maas
+
+# Rebuild after code changes
+docker build -t maas . && docker rm -f maas && docker run -d --name maas -p 3001:3001 \
+  -v ~/.android:/root/.android:ro --env-file .env maas
 ```
 
 ## API Endpoints
