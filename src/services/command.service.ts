@@ -1,6 +1,7 @@
 import type { Command, CommandResult } from '../types/index.js';
 import { getSessionClient, updateSessionStatus } from './session.service.js';
 import { createAgentDeviceClient } from 'agent-device';
+import { readFile, unlink } from 'fs/promises';
 
 type AgentDeviceClient = ReturnType<typeof createAgentDeviceClient>;
 
@@ -73,8 +74,17 @@ export async function executeAction(
     case 'snapshot':
       return await client.capture.snapshot(params);
 
-    case 'screenshot':
-      return await client.capture.screenshot(params);
+    case 'screenshot': {
+      const screenshotResult = await client.capture.screenshot(params) as { path: string; width: number; height: number };
+      const imageBuffer = await readFile(screenshotResult.path);
+      await unlink(screenshotResult.path);
+      const base64Image = imageBuffer.toString('base64');
+      return {
+        image: base64Image,
+        width: screenshotResult.width,
+        height: screenshotResult.height,
+      };
+    }
 
     case 'back':
       return await client.command.back(params);
