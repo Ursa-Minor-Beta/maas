@@ -33,6 +33,28 @@ Mobile Automation API Server wrapping [agent-device](https://agent-device.dev/).
 - Xcode (for iOS)
 - Android SDK (for Android)
 
+### iOS Compatibility
+
+Full iOS automation requires **Xcode 16+** and **macOS Sonoma 14.5+**.
+
+| Command | Xcode 16+ | Xcode 13-15 |
+|---------|-----------|-------------|
+| `open` | ✓ | ✓ |
+| `screenshot` | ✓ | ✓ |
+| `home` | ✓ | ✓ |
+| `back` | ✓ | ✓ |
+| `snapshot` | ✓ | ✗ |
+| `tap` | ✓ | ✗ |
+| `type` | ✓ | ✗ |
+| `swipe` | ✓ | ✗ |
+| `press` | ✓ | ✗ |
+
+Commands like `tap`, `type`, and `snapshot` require the XCUITest runner, which uses Xcode 16 project features (`PBXFileSystemSynchronizedRootGroup`).
+
+### Android Compatibility
+
+Android automation works on any OS (macOS, Linux, Windows) with Android SDK installed. No Xcode required.
+
 ## Installation
 
 ```bash
