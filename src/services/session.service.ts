@@ -14,6 +14,33 @@ interface SessionEntry {
 // In-memory session storage
 const sessions = new Map<string, SessionEntry>();
 
+// Cleanup interval for expired sessions (runs every 10 seconds)
+const CLEANUP_INTERVAL_MS = 10_000;
+let cleanupTimer: ReturnType<typeof setInterval> | null = null;
+
+function startCleanupTimer() {
+  if (cleanupTimer) return;
+
+  cleanupTimer = setInterval(async () => {
+    const now = Date.now();
+
+    for (const [id, entry] of sessions.entries()) {
+      const { session } = entry;
+
+      // Skip sessions without timeout
+      if (!session.timeout) continue;
+
+      const inactiveMs = now - session.lastActivity.getTime();
+      const timeoutMs = session.timeout * 1000;
+
+      if (inactiveMs > timeoutMs) {
+        console.log(`[session] Closing inactive session ${id} (inactive for ${Math.round(inactiveMs / 1000)}s)`);
+        await closeSession(id);
+      }
+    }
+  }, CLEANUP_INTERVAL_MS);
+}
+
 export async function createSession(request: CreateSessionRequest): Promise<Session> {
   const device = request.device ?? config.androidAdbHost;
 
@@ -39,18 +66,33 @@ export async function createSession(request: CreateSessionRequest): Promise<Sess
     throw error;
   }
 
+  const now = new Date();
   const session: Session = {
     id: randomUUID(),
     platform: request.platform,
     device,
     session: sessionName,
     status: 'ready',
-    createdAt: new Date(),
+    createdAt: now,
+    lastActivity: now,
+    timeout: request.timeout,
   };
 
   sessions.set(session.id, { session, client });
 
+  // Start cleanup timer if any session has a timeout
+  if (request.timeout) {
+    startCleanupTimer();
+  }
+
   return session;
+}
+
+export function touchSession(id: string): void {
+  const entry = sessions.get(id);
+  if (entry) {
+    entry.session.lastActivity = new Date();
+  }
 }
 
 export function listSessions(): Session[] {

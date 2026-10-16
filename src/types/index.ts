@@ -9,12 +9,15 @@ export interface Session {
   session?: string; // Session name used by agent-device
   status: SessionStatus;
   createdAt: Date;
+  lastActivity: Date;
+  timeout?: number; // Inactivity timeout in seconds (undefined = no timeout)
 }
 
 export interface CreateSessionRequest {
   platform: Platform;
   device?: string;
   session?: string; // Session name - allows multiple concurrent sessions
+  timeout?: number; // Inactivity timeout in seconds (undefined = no timeout)
 }
 
 // Command types

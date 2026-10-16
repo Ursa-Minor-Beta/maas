@@ -1,5 +1,5 @@
 import type { Command, CommandResult } from '../types/index.js';
-import { getSessionClient, updateSessionStatus } from './session.service.js';
+import { getSessionClient, updateSessionStatus, touchSession } from './session.service.js';
 import { createAgentDeviceClient } from 'agent-device';
 import { readFile, unlink } from 'fs/promises';
 
@@ -22,6 +22,7 @@ export async function executeCommand(
   }
 
   updateSessionStatus(sessionId, 'busy');
+  touchSession(sessionId);
 
   const startTime = Date.now();
 

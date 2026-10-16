@@ -20,6 +20,8 @@ const sessionSchema = {
     session: { type: 'string', description: 'Session name used by agent-device' },
     status: { type: 'string', enum: ['ready', 'busy', 'disconnected'] },
     createdAt: { type: 'string', format: 'date-time' },
+    lastActivity: { type: 'string', format: 'date-time' },
+    timeout: { type: 'number', description: 'Inactivity timeout in seconds' },
   },
 } as const;
 
@@ -112,6 +114,7 @@ export async function sessionRoutes(app: FastifyInstance) {
           platform: { type: 'string', enum: ['ios', 'android'] },
           device: { type: 'string', description: 'Device ID or emulator name' },
           session: { type: 'string', description: 'Session name - allows multiple concurrent sessions. Auto-generated if not provided.' },
+          timeout: { type: 'number', description: 'Inactivity timeout in seconds. Session auto-closes after this period of no activity.' },
         },
       },
       response: {
