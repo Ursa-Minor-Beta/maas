@@ -5,6 +5,7 @@ import {
   listSessions,
   getSession,
   closeSession,
+  listDevices,
 } from '../services/session.service.js';
 import { executeCommand } from '../services/command.service.js';
 import { executeProgram } from '../services/program.service.js';
@@ -47,6 +48,43 @@ const commandResultSchema = {
 const securitySchema = [{ bearerAuth: [] }];
 
 export async function sessionRoutes(app: FastifyInstance) {
+  // List available devices
+  const deviceSchema = {
+    type: 'object',
+    properties: {
+      id: { type: 'string' },
+      name: { type: 'string' },
+      platform: { type: 'string', enum: ['ios', 'android'] },
+      kind: { type: 'string', enum: ['simulator', 'emulator', 'physical'] },
+      target: { type: 'string' },
+      booted: { type: 'boolean' },
+    },
+  } as const;
+
+  app.get('/devices', {
+    schema: {
+      tags: ['sessions'],
+      summary: 'List available devices',
+      description: 'Returns all connected/available devices and emulators grouped by platform',
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            ios: { type: 'array', items: deviceSchema },
+            android: { type: 'array', items: deviceSchema },
+          },
+        },
+        500: { type: 'string' },
+      },
+    },
+  }, async (_request, reply) => {
+    try {
+      return await listDevices();
+    } catch (error) {
+      reply.code(500).send(error instanceof Error ? error.message : 'Failed to list devices');
+    }
+  });
+
   // List all sessions
   app.get('/sessions', {
     schema: {

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
@@ -45,7 +46,7 @@ async function start() {
   // Auth middleware for protected routes
   app.addHook('onRequest', async (request, reply) => {
     // Skip auth for public routes
-    const publicPaths = ['/', '/health', '/docs', '/docs/', '/commands'];
+    const publicPaths = ['/', '/health', '/docs', '/docs/', '/commands', '/devices'];
     const isPublic = publicPaths.some( (p) => request.url.startsWith(p) );
 
     if (isPublic) return;

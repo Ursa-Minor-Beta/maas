@@ -1,3 +1,11 @@
+// Add ANDROID_HOME to PATH if set
+const androidHome = process.env.ANDROID_HOME;
+if (androidHome) {
+  const platformTools = `${androidHome}/platform-tools`;
+  const emulator = `${androidHome}/emulator`;
+  process.env.PATH = `${process.env.PATH}:${platformTools}:${emulator}`;
+}
+
 export const config = {
   // Server
   port: parseInt(process.env.PORT || '3001', 10),
@@ -8,4 +16,5 @@ export const config = {
 
   // Android (optional - default device for Docker/remote ADB)
   androidAdbHost: process.env.ANDROID_ADB_HOST,
+  androidHome,
 };

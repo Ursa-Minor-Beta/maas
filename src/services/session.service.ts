@@ -93,3 +93,25 @@ export async function closeAllSessions(): Promise<void> {
     await closeSession(id);
   }
 }
+
+export async function listDevices() {
+  const client = createAgentDeviceClient({
+    session: `maas-devices-${Date.now()}`,
+  });
+
+  try {
+    const allDevices = await client.devices.list();
+
+    // Group devices by platform
+    const ios = allDevices.filter((d) => d.platform === 'ios');
+    const android = allDevices.filter((d) => d.platform === 'android');
+
+    return { ios, android };
+  } finally {
+    try {
+      await client.sessions.close();
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
+}
