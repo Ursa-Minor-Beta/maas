@@ -76,6 +76,19 @@ See `.env.example` for all available options. Key settings:
 
 ## Usage
 
+### PATH Setup (Android)
+
+Ensure `adb` is in your PATH. Add to `~/.zshrc` or `~/.bash_profile`:
+
+```bash
+export ANDROID_HOME=$HOME/Library/Android/sdk
+export PATH=$PATH:$ANDROID_HOME/platform-tools
+```
+
+Then restart your terminal or run `source ~/.zshrc`. Verify with `adb --version`.
+
+### Run Server
+
 ```bash
 # Development
 npm run dev
