@@ -42,7 +42,7 @@ function startCleanupTimer() {
 }
 
 export async function createSession(request: CreateSessionRequest): Promise<Session> {
-  const device = request.device ?? config.androidAdbHost;
+  const device = request.device ?? (request.platform === 'android' ? config.androidAdbHost : undefined);
 
   // Use provided session name or generate one from UUID
   const sessionName = request.session ?? `maas-${randomUUID().slice(0, 8)}`;
