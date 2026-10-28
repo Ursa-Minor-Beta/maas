@@ -164,7 +164,6 @@ docker build -t maas . && docker rm -f maas && docker run -d --name maas -p 3001
 | POST | `/sessions` | Yes | Create session |
 | GET | `/sessions/:id` | Yes | Get session |
 | DELETE | `/sessions/:id` | Yes | Close session |
-| POST | `/sessions/:id/command` | Yes | Execute command |
 | POST | `/sessions/:id/program` | Yes | Execute batch |
 
 ## Response Format
@@ -233,30 +232,6 @@ curl -X POST http://localhost:3001/sessions \
 curl -X POST http://localhost:3001/sessions \
   -H "Content-Type: application/json" \
   -d '{"platform": "ios"}'
-```
-
-### Execute Commands
-
-```bash
-# Screenshot
-curl -X POST http://localhost:3001/sessions/<ID>/command \
-  -H "Content-Type: application/json" \
-  -d '{"action": "screenshot"}'
-
-# UI Snapshot
-curl -X POST http://localhost:3001/sessions/<ID>/command \
-  -H "Content-Type: application/json" \
-  -d '{"action": "snapshot"}'
-
-# Tap element by text
-curl -X POST http://localhost:3001/sessions/<ID>/command \
-  -H "Content-Type: application/json" \
-  -d '{"action": "tap", "params": {"target": {"text": "Settings"}}}'
-
-# Type text
-curl -X POST http://localhost:3001/sessions/<ID>/command \
-  -H "Content-Type: application/json" \
-  -d '{"action": "type", "params": {"text": "hello"}}'
 ```
 
 ### Execute Program (batch)

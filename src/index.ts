@@ -23,8 +23,9 @@ async function start() {
       },
       servers: [
         {
-          url: `http://${config.host}:${config.port}`,
-          description: 'Development server',
+          // Relative URL: browsers block requests to 0.0.0.0, so use the origin the docs were loaded from
+          url: '/',
+          description: 'Current server',
         },
       ],
       tags: [

@@ -58,7 +58,8 @@ export async function executeProgram(
       results,
       totalDuration: Date.now() - startTime,
     };
-  } finally {
+  } 
+  finally {
     updateSessionStatus(sessionId, 'ready');
   }
 }

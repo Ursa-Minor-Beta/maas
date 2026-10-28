@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { CreateSessionRequest, Command, ProgramRequest } from '../types/index.js';
+import type { CreateSessionRequest, ProgramRequest } from '../types/index.js';
 import {
   createSession,
   listSessions,
@@ -7,7 +7,6 @@ import {
   closeSession,
   listDevices,
 } from '../services/session.service.js';
-import { executeCommand } from '../services/command.service.js';
 import { executeProgram } from '../services/program.service.js';
 
 // Shared schemas
@@ -183,39 +182,6 @@ export async function sessionRoutes(app: FastifyInstance) {
     }
 
     reply.code(204).send();
-  });
-
-  // Execute single command
-  app.post<{ Params: { id: string }; Body: Command }>('/sessions/:id/command', {
-    schema: {
-      tags: ['commands'],
-      summary: 'Execute a single command on device',
-      security: securitySchema,
-      params: {
-        type: 'object',
-        properties: {
-          id: { type: 'string' },
-        },
-      },
-      body: commandSchema,
-      response: {
-        200: commandResultSchema,
-      },
-    },
-  }, async (request, reply) => {
-    const session = getSession(request.params.id);
-
-    if (!session) {
-      reply.code(404).send('Session not found');
-      return;
-    }
-
-    if (session.status === 'busy') {
-      reply.code(409).send('Session is busy');
-      return;
-    }
-
-    return await executeCommand(request.params.id, request.body);
   });
 
   // Execute program (batch commands)

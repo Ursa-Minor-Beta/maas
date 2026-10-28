@@ -1,53 +1,8 @@
-import type { Command, CommandResult } from '../types/index.js';
-import { getSessionClient, updateSessionStatus, touchSession } from './session.service.js';
+import type { Command } from '../types/index.js';
 import { createAgentDeviceClient } from 'agent-device';
 import { readFile, unlink } from 'fs/promises';
 
 type AgentDeviceClient = ReturnType<typeof createAgentDeviceClient>;
-
-export async function executeCommand(
-  sessionId: string,
-  command: Command
-): Promise<CommandResult> {
-  const client = getSessionClient(sessionId);
-
-  if (!client) {
-    return {
-      index: 0,
-      action: command.action,
-      status: 'failed',
-      error: 'Session not found',
-      duration: 0,
-    };
-  }
-
-  updateSessionStatus(sessionId, 'busy');
-  touchSession(sessionId);
-
-  const startTime = Date.now();
-
-  try {
-    const result = await executeAction(client, command);
-
-    return {
-      index: 0,
-      action: command.action,
-      status: 'success',
-      result,
-      duration: Date.now() - startTime,
-    };
-  } catch (error) {
-    return {
-      index: 0,
-      action: command.action,
-      status: 'failed',
-      error: error instanceof Error ? error.message : String(error),
-      duration: Date.now() - startTime,
-    };
-  } finally {
-    updateSessionStatus(sessionId, 'ready');
-  }
-}
 
 export async function executeAction(
   client: AgentDeviceClient,
