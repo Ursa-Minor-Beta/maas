@@ -87,6 +87,15 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 
 Then restart your terminal or run `source ~/.zshrc`. Verify with `adb --version`.
 
+### Boot iOS Simulator
+
+```bash
+open -a Simulator
+# or pick a specific device:
+xcrun simctl list devices available
+xcrun simctl boot "iPhone 17 Pro"
+```
+
 ### Run Server
 
 ```bash
