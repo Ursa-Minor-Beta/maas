@@ -110,10 +110,10 @@ export async function sessionRoutes(app: FastifyInstance) {
         type: 'object',
         required: ['platform'],
         properties: {
-          platform: { type: 'string', enum: ['ios', 'android'] },
-          device: { type: 'string', description: 'Device ID or emulator name' },
-          session: { type: 'string', description: 'Session name - allows multiple concurrent sessions. Auto-generated if not provided.' },
-          timeout: { type: 'number', description: 'Inactivity timeout in seconds. Session auto-closes after this period of no activity.' },
+          platform: { type: 'string', enum: ['ios', 'android'], default: 'ios' },
+          device: { type: 'string', description: 'Device ID or emulator name', default: 'iPhone 17 Pro' },
+          session: { type: 'string', description: 'Session name - allows multiple concurrent sessions. Auto-generated if not provided.', default: null },
+          timeout: { type: 'number', description: 'Inactivity timeout in seconds. Session auto-closes after this period of no activity.', default: 300 },
         },
       },
       response: {
@@ -214,6 +214,17 @@ export async function sessionRoutes(app: FastifyInstance) {
           },
         },
       },
+    },
+    // Accept `commands` sent as a JSON-encoded string (e.g. from workflow templates)
+    preValidation: async (request, reply) => {
+      const body = request.body as { commands?: unknown } | undefined;
+      if (body && typeof body.commands === 'string') {
+        try {
+          body.commands = JSON.parse(body.commands);
+        } catch {
+          reply.code(400).send({ error: 'commands must be an array or a JSON-encoded array' });
+        }
+      }
     },
   }, async (request, reply) => {
     const session = getSession(request.params.id);

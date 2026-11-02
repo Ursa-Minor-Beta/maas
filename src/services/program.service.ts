@@ -1,5 +1,5 @@
 import type { ProgramRequest, ProgramResult, CommandResult } from '../types/index.js';
-import { getSessionClient, updateSessionStatus } from './session.service.js';
+import { getSession, getSessionClient, updateSessionStatus } from './session.service.js';
 import { executeAction } from './command.service.js';
 
 export async function executeProgram(
@@ -28,7 +28,7 @@ export async function executeProgram(
       const cmdStartTime = Date.now();
 
       try {
-        const result = await executeAction(client, command);
+        const result = await executeAction(client, command, getSession(sessionId)?.platform);
 
         results.push({
           index: i,

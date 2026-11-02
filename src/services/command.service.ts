@@ -1,4 +1,4 @@
-import type { Command } from '../types/index.js';
+import type { Command, Session } from '../types/index.js';
 import { createAgentDeviceClient } from 'agent-device';
 import { readFile, unlink } from 'fs/promises';
 
@@ -6,7 +6,8 @@ type AgentDeviceClient = ReturnType<typeof createAgentDeviceClient>;
 
 export async function executeAction(
   client: AgentDeviceClient,
-  command: Command
+  command: Command,
+  platform?: Session['platform']
 ): Promise<unknown> {
   const { action, params = {} } = command;
 
@@ -49,8 +50,14 @@ export async function executeAction(
       return await client.command.home(params);
 
     case 'launchApp':
-    case 'open':
-      return await client.apps.open(params as Parameters<typeof client.apps.open>[0]);
+    case 'open': {
+      // agent-device ignores `url` without `app`, and a URL passed as the app leaves no app
+      // bound to the session (snapshot then fails), so open bare URLs in the platform browser
+      const { app, url, ...rest } = params as { app?: string; url?: string };
+      const browser = platform === 'android' ? 'com.android.chrome' : 'com.apple.mobilesafari';
+      const openParams = { app: app ?? (url ? browser : undefined), url, ...rest };
+      return await client.apps.open(openParams as Parameters<typeof client.apps.open>[0]);
+    }
 
     case 'find':
       return await client.interactions.find(params as Parameters<typeof client.interactions.find>[0]);

@@ -111,14 +111,15 @@ const commandDefinitions = [
   {
     action: 'open',
     aliases: ['launchApp'],
-    description: 'Open/launch an application',
+    description: 'Open/launch an application or URL (session must already be open, so pass app or url)',
     params: {
       app: { type: 'string', description: 'App bundle ID or name' },
+      url: { type: 'string', description: 'URL to open (e.g. in Safari / Chrome)' },
       platform: { type: 'string', enum: ['ios', 'android'] },
     },
     examples: [
       { action: 'open', params: { app: 'com.example.app' } },
-      { action: 'open', params: { platform: 'ios' } },
+      { action: 'open', params: { url: 'https://example.com' } },
     ],
   },
   {
