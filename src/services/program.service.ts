@@ -1,6 +1,16 @@
 import type { ProgramRequest, ProgramResult, CommandResult } from '../types/index.js';
 import { getSession, getSessionClient, updateSessionStatus } from './session.service.js';
 import { executeAction } from './command.service.js';
+import { config } from '../config.js';
+
+// agent-device calls can hang (e.g. Safari never settling), so cap each command
+function withTimeout<T>(promise: Promise<T>, ms: number, action: string): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Command '${action}' timed out after ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 
 export async function executeProgram(
   sessionId: string,
@@ -28,7 +38,11 @@ export async function executeProgram(
       const cmdStartTime = Date.now();
 
       try {
-        const result = await executeAction(client, command, getSession(sessionId)?.platform);
+        const result = await withTimeout(
+          executeAction(client, command, getSession(sessionId)?.platform),
+          config.commandTimeoutMs,
+          command.action
+        );
 
         results.push({
           index: i,

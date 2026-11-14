@@ -45,7 +45,7 @@ export async function createSession(request: CreateSessionRequest): Promise<Sess
   const device = request.device ?? (request.platform === 'android' ? config.androidAdbHost : undefined);
 
   // Use provided session name or generate one from UUID
-  const sessionName = request.session ?? `maas-${randomUUID().slice(0, 8)}`;
+  const sessionName = request.session || `maas-${randomUUID().slice(0, 8)}`;
 
   const client = createAgentDeviceClient({
     lockPlatform: request.platform,

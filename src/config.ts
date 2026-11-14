@@ -14,6 +14,9 @@ export const config = {
   // Authentication (optional - if not set, no auth required)
   apiToken: process.env.API_TOKEN,
 
+  // Max time a single program command may run before it is marked failed
+  commandTimeoutMs: parseInt(process.env.COMMAND_TIMEOUT_MS || '30000', 10),
+
   // Android (optional - default device for Docker/remote ADB)
   androidAdbHost: process.env.ANDROID_ADB_HOST,
   androidHome,

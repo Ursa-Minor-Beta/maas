@@ -4,12 +4,58 @@ import { readFile, unlink } from 'fs/promises';
 
 type AgentDeviceClient = ReturnType<typeof createAgentDeviceClient>;
 
+type ElementTarget = { text?: string; ref?: string; x?: number; y?: number };
+
+function toSelector(text: string): string {
+  return `text="${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+// The public API takes `target: {text|ref|x,y}` and `timeout`/`duration` (see /commands),
+// but agent-device reads `target` as the device to run on, so it must never be passed through
+function normalizeParams(action: string, params: Record<string, unknown>): Record<string, unknown> {
+  const { target, timeout, duration, ...rest } = params as Record<string, unknown> & {
+    target?: ElementTarget;
+    timeout?: number;
+    duration?: number;
+  };
+  const out: Record<string, unknown> = { ...rest };
+
+  if (timeout !== undefined && out.timeoutMs === undefined) out.timeoutMs = timeout;
+  if (duration !== undefined && out.durationMs === undefined) out.durationMs = duration;
+
+  if (!target || typeof target !== 'object') return out;
+
+  if (action === 'wait') {
+    if (target.ref) out.ref = target.ref;
+    else if (target.text) out.text = target.text;
+  } 
+  else if (action === 'find') {
+    if (target.text) {
+      out.locator = 'text';
+      out.query = target.text;
+    }
+  } 
+  else if (target.ref) {
+    out.ref = target.ref;
+  } 
+  else if (target.text) {
+    out.selector = toSelector(target.text);
+  } 
+  else if (target.x !== undefined && target.y !== undefined) {
+    out.x = target.x;
+    out.y = target.y;
+  }
+
+  return out;
+}
+
 export async function executeAction(
   client: AgentDeviceClient,
   command: Command,
   platform?: Session['platform']
 ): Promise<unknown> {
-  const { action, params = {} } = command;
+  const { action } = command;
+  const params = normalizeParams(action, (command.params ?? {}) as Record<string, unknown>);
 
   switch (action) {
     case 'tap':
